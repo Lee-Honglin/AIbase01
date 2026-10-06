@@ -17,12 +17,15 @@
   <key>WorkingDirectory</key>
   <string>/Users/lihonglin/Documents/codebase/AIbase01</string>
 
-  <!-- 每晚 21:00。若此刻机器在睡眠，launchd 会在唤醒后补跑一次
-       （cron 没有这个行为，会直接漏掉） -->
+  <!-- 每周六 22:00（Weekday: 0/7=周日, 1=周一 … 6=周六）。
+       若此刻机器在睡眠，launchd 会在唤醒后补跑一次（cron 没有这个行为，会直接漏掉）。
+       注意：改为每周执行后，config.json 里的回看窗口必须大于 7 天，否则会漏内容。 -->
   <key>StartCalendarInterval</key>
   <dict>
+    <key>Weekday</key>
+    <integer>6</integer>
     <key>Hour</key>
-    <integer>21</integer>
+    <integer>22</integer>
     <key>Minute</key>
     <integer>0</integer>
   </dict>

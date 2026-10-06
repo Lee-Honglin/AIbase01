@@ -192,6 +192,8 @@ def fetch_announcements(session, cfg, since, until):
     headers = {"Referer": ANNOUNCEMENT_REFERER}   # 缺这个头该接口会不稳定
     cutoff = since.isoformat()
     records = []
+    reached_cutoff = False
+    oldest = None
 
     for page in range(1, max_pages + 1):
         params = {
@@ -221,11 +223,16 @@ def fetch_announcements(session, cfg, since, until):
 
         # 该接口不支持日期区间，倒序翻页直到跨过窗口下界
         if oldest is not None and oldest < cutoff:
+            reached_cutoff = True
             break
         http.polite_sleep(hcfg)
 
+    if records and not reached_cutoff:
+        log.warning("公告: 翻页已达上限 %d 页，最旧仅到 %s，未覆盖到窗口下界 %s，"
+                    "本次可能漏内容；请调大 http.max_pages", max_pages, oldest, cutoff)
+
     kept = [r for r in records if r.published_date >= cutoff]
-    log.debug("公告取回 %d 条，窗口内 %d 条", len(records), len(kept))
+    log.debug("公告取回 %d 条，窗口内 %d 条（最旧 %s）", len(records), len(kept), oldest)
     return kept
 
 
@@ -282,6 +289,7 @@ def fetch_news(session, cfg, since, until):
     page_size = int(ncfg.get("page_size", 20))
     cutoff = since.isoformat()
     records = []
+    reached_cutoff = False
 
     for page in range(1, max_pages + 1):
         inner = {
@@ -317,11 +325,19 @@ def fetch_news(session, cfg, since, until):
                 oldest = record.published_date
 
         if oldest is not None and oldest < cutoff:
+            reached_cutoff = True
             break
         http.polite_sleep(hcfg)
 
+    # 翻页到上限仍未触及窗口下界 => 窗口没覆盖满，会静默漏内容。必须响亮地告警，
+    # 否则「回看 14 天」会变成「实际只回看了 6 天」而无人察觉。
+    if records and not reached_cutoff:
+        log.warning("新闻: 翻页已达上限 %d 页，最旧仅到 %s，未覆盖到窗口下界 %s，"
+                    "本次可能漏内容；请调大 news.max_pages 或 news.page_size",
+                    max_pages, oldest, cutoff)
+
     kept = [r for r in records if r.published_date >= cutoff]
-    log.debug("新闻取回 %d 条，窗口内 %d 条", len(records), len(kept))
+    log.debug("新闻取回 %d 条，窗口内 %d 条（最旧 %s）", len(records), len(kept), oldest)
     return kept
 
 

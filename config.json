@@ -5,11 +5,11 @@
   "_comment_aliases": "用于判断一条新闻是否真的关于本公司；不要放「宁德」这种会撞福建地名的词",
   "aliases": ["宁德时代", "CATL", "300750"],
 
-  "_comment_lookback": "每晚查询 [今天-N, 今天] 而非仅「今天」，配合去重索引即可自动补回漏跑的夜晚",
+  "_comment_lookback": "每次查询 [今天-N, 今天] 而非仅「今天」，配合去重索引即可自动补回漏跑。改为每周执行后，各窗口必须大于 7 天，否则两次运行之间的内容会被永久漏掉。",
   "lookback": {
     "reports_days": 30,
     "announcements_days": 14,
-    "news_days": 3
+    "news_days": 14
   },
 
   "sources": {
@@ -21,10 +21,12 @@
   },
 
   "news": {
-    "max_pages": 3,
-    "page_size": 20,
-    "require_title_match": false,
-    "_comment_exclude": "仅在标题未命中 aliases 时才生效，避免误杀「宁德时代与宁德市政府签约」这类新闻",
+    "_comment": "page_size 接口最大支持 100（一页约覆盖 8 天）；max_pages 只是防失控的安全网，正常情况下会因跨过窗口下界而提前停止。若日志出现「翻页达到上限」告警，说明窗口没覆盖满，需调大这两项。",
+    "max_pages": 5,
+    "page_size": 100,
+    "_comment_require_title_match": "true = 只保留标题直接提到 aliases 的新闻。实测 14 天窗口内 480 条中仅 93 条标题命中，其余是「早报」「港股速报」这类仅在正文提及的泛市场新闻。",
+    "require_title_match": true,
+    "_comment_exclude": "仅在 require_title_match=false（保留正文提及）时才起作用，避免误杀「宁德时代与宁德市政府签约」这类新闻",
     "exclude_keywords": ["宁德市", "宁德师范学院", "宁德核电", "宁德新闻网", "宁德蕉城", "宁德东侨"]
   },
 

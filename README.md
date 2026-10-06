@@ -1,12 +1,12 @@
-# 宁德时代（300750）研报每日归档
+# 宁德时代（300750）研报自动归档
 
-每晚 21:00 自动搜集宁德时代的**个股研报、行业研报、公告、新闻**，归档成 Markdown
-并把 PDF 原文下载到本地。数据源为东方财富的公开接口，无需账号。
+每周六 22:00 自动搜集宁德时代的**个股研报、行业研报、公告、新闻**，归档成 Markdown
+并把 PDF 原文下载到本地，同时生成可点击的 HTML 索引页。数据源为东方财富的公开接口，无需账号。
 
 ## 快速开始
 
 ```bash
-cd ~/codebase/AIbase01
+cd ~/Documents/codebase/AIbase01
 
 # 安装依赖（仅 requests 一个）
 python3 -m venv .venv
@@ -22,13 +22,13 @@ python3 -m venv .venv
 
 ## 定时任务
 
-已注册为 launchd 代理 `com.lihonglin.catl-digest`，每晚 **21:00** 触发。
+已注册为 launchd 代理 `com.lihonglin.catl-digest`，**每周六 22:00** 触发。
 
 ```bash
-# 查看状态（应显示 Hour 21 / Minute 0）
+# 查看状态（应显示 Weekday 6 / Hour 22 / Minute 0）
 launchctl print gui/$(id -u)/com.lihonglin.catl-digest
 
-# 立刻手动触发一次（不必等到 21:00）
+# 立刻手动触发一次（不必等到周六）
 launchctl kickstart -k gui/$(id -u)/com.lihonglin.catl-digest
 
 # 卸载 / 重新装载（改完 plist 必须重载，不会热更新）
@@ -36,8 +36,11 @@ launchctl bootout  gui/$(id -u)/com.lihonglin.catl-digest
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.lihonglin.catl-digest.plist
 ```
 
-**关于睡眠**：若 21:00 时机器在睡眠，launchd 会在**唤醒后补跑一次**（cron 没有这个行为，
-会直接漏掉）。配合下面的回看窗口，闭盖几天也能一次补齐。
+**关于睡眠**：若周六 22:00 时机器在睡眠，launchd 会在**唤醒后补跑一次**（cron 没有这个行为，
+会直接漏掉）。配合下面的回看窗口，闭盖一两周也能一次补齐。
+
+**改执行频率时注意**：回看窗口必须**大于运行间隔**。每周跑一次而窗口只有 3 天的话，
+两次运行之间那 4 天的内容会被永久漏掉。改完 plist 也要同步检查 `config.json` 的 `lookback`。
 
 **关于 TCC（重要）**：本项目位于 `~/Documents`，该目录受 macOS TCC 保护。
 launchd 进程默认读不到里面的 venv 与脚本，会在 **Python 启动阶段**就报
@@ -60,7 +63,7 @@ launchd 进程默认读不到里面的 venv 与脚本，会在 **Python 启动�
 ```
 data/
 ├── index.html                       # 可点击的总索引页（浏览器打开）
-├── markdown/2026/10/2026-10-06.md   # 每日归档（按类别分节）
+├── markdown/2026/10/2026-10-10.md   # 每期归档（按运行日期命名，按类别分节）
 ├── pdf/reports/2026-09-29_AP...400_群益证券.pdf
 ├── pdf/announcements/2026-10-01_AN...123.pdf
 ├── index/seen.json                  # 去重索引（同时是索引页的数据源）
@@ -75,20 +78,21 @@ logs/
 
 - **总索引页**：浏览器打开 `data/index.html`。全部条目按日期倒序排列，支持按类别筛选
   和关键词搜索，点 PDF 直接在系统预览里打开。完全自包含（无外部依赖），离线可用。
-- **每日归档**：`data/markdown/YYYY/MM/YYYY-MM-DD.md`，适合阅读与 git diff。
+- **每期归档**：`data/markdown/YYYY/MM/YYYY-MM-DD.md`（以运行日期命名），适合阅读与 git diff。
 
 ## 设计要点
 
-**回看窗口 × 去重索引**是抗漏跑的核心。每晚查询的不是「今天」，而是
-`[今天 − N, 今天]`（研报 30 天 / 公告 14 天 / 新闻 3 天），再由 `seen.json`
+**回看窗口 × 去重索引**是抗漏跑的核心。每次查询的不是「今天」，而是
+`[今天 − N, 今天]`（研报 30 天 / 公告 14 天 / 新闻 14 天），再由 `seen.json`
 剔除已归档项。于是：
 
-- 漏跑几晚 → 下次运行自动补齐，且各条落到它自己发布日期的桶里；
+- 每个窗口都大于运行间隔（7 天），不会出现两次运行之间的盲区；
+- 漏跑一两周 → 下次运行自动补齐，且各条落到它自己发布日期的桶里；
 - 重复运行 → 一条都不会重复归档。
 
-**空结果是常态**。研报发布是爆发式的（集中在财报季），实测过去一年仅 37 篇，
-大多数夜晚零新增。此时程序不生成任何 Markdown 文件（避免一堆空文件破坏 `ls`/`grep`
-浏览），只在 `logs/run.log` 和 `data/meta/last_run.json` 留下审计痕迹。
+**空结果的处理**。研报发布是爆发式的（集中在财报季），实测过去一年仅 37 篇，
+仍可能出现某次运行零新增。此时程序不生成任何 Markdown 文件（避免一堆空文件
+破坏 `ls`/`grep` 浏览），只在 `logs/run.log` 和 `data/meta/last_run.json` 留审计痕迹。
 
 ## 退出码
 
@@ -115,8 +119,9 @@ run_collect.py --verbose              # DEBUG 日志
 
 - `lookback` — 各源回看天数窗口
 - `sources.industry_code` — 行业研报的行业代码，`1033` 是「电池」，`*` 表示不限
-- `news.require_title_match` — 设为 `true` 可滤掉「仅在正文提及宁德时代」的新闻
-  （如各类早报、港股速报）。默认 `false`，会保留这类弱相关内容
+- `news.require_title_match` — **默认 `true`**：只保留标题直接提到
+  「宁德时代/CATL/300750」的新闻。实测 14 天窗口内 480 条里仅 93 条标题命中，
+  其余是「早报」「港股速报」这类仅在正文提及的泛市场新闻。设为 `false` 可保留全部
 - `news.exclude_keywords` — 仅在标题未命中公司别名时生效，避免误杀
   「宁德时代与宁德市政府签约」这类新闻
 - `pdf.enabled` / `pdf.skip_existing` — PDF 下载开关与幂等

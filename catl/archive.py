@@ -1,4 +1,4 @@
-"""每日 Markdown 归档的渲染与写入。"""
+"""Markdown 归档的渲染与写入（每次运行产出当期一份）。"""
 
 import logging
 import os
@@ -11,7 +11,7 @@ log = logging.getLogger(__name__)
 
 
 def daily_path(markdown_dir, day):
-    """``data/markdown/YYYY/MM/YYYY-MM-DD.md``。"""
+    """``data/markdown/YYYY/MM/YYYY-MM-DD.md``，以**运行日期**命名。"""
     return Path(markdown_dir) / ("%04d" % day.year) / ("%02d" % day.month) / (
         "%s.md" % day.isoformat())
 
@@ -161,7 +161,7 @@ def render_daily(day, records, meta, markdown_dir, pdf_dir, appendix=False,
     md_file = daily_path(markdown_dir, day)
 
     header = []
-    title = "# %s %s 每日归档 — %s" % (
+    title = "# %s %s 归档 — %s" % (
         meta.get("display_name", ""), meta.get("ticker", ""), day.isoformat())
     if appendix:
         title += "（追加运行）"
