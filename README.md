@@ -1,1 +1,159 @@
-# AIbase01
+# 宁德时代（300750）研报每日归档
+
+每晚 21:00 自动搜集宁德时代的**个股研报、行业研报、公告、新闻**，归档成 Markdown
+并把 PDF 原文下载到本地。数据源为东方财富的公开接口，无需账号。
+
+## 快速开始
+
+```bash
+cd ~/codebase/AIbase01
+
+# 安装依赖（仅 requests 一个）
+python3 -m venv .venv
+.venv/bin/python -m pip install -U pip
+.venv/bin/python -m pip install -r requirements.txt
+
+# 试运行：只抓取和打印，不写文件
+.venv/bin/python run_collect.py --dry-run
+
+# 正式运行一次
+.venv/bin/python run_collect.py
+```
+
+## 定时任务
+
+已注册为 launchd 代理 `com.lihonglin.catl-digest`，每晚 **21:00** 触发。
+
+```bash
+# 查看状态（应显示 Hour 21 / Minute 0）
+launchctl print gui/$(id -u)/com.lihonglin.catl-digest
+
+# 立刻手动触发一次（不必等到 21:00）
+launchctl kickstart -k gui/$(id -u)/com.lihonglin.catl-digest
+
+# 卸载 / 重新装载（改完 plist 必须重载，不会热更新）
+launchctl bootout  gui/$(id -u)/com.lihonglin.catl-digest
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.lihonglin.catl-digest.plist
+```
+
+**关于睡眠**：若 21:00 时机器在睡眠，launchd 会在**唤醒后补跑一次**（cron 没有这个行为，
+会直接漏掉）。配合下面的回看窗口，闭盖几天也能一次补齐。
+
+**关于 TCC（重要）**：本项目位于 `~/Documents`，该目录受 macOS TCC 保护。
+launchd 进程默认读不到里面的 venv 与脚本，会在 **Python 启动阶段**就报
+`PermissionError: Operation not permitted`（连 `pyvenv.cfg` 都读不了）。
+
+解决办法是给解释器授予「完全磁盘访问」：
+
+1. 打开 **系统设置 → 隐私与安全性 → 完全磁盘访问**
+2. 点 `+`，按 `⌘⇧G`，粘贴：
+   `/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9`
+3. 选中并开启开关
+4. 重载代理（`bootout` 后 `bootstrap`，见上）再触发一次
+
+> ⚠️ 授权范围说明：venv 的 `python` 只是指向系统 CommandLineTools Python 的符号链接，
+> 所以这条授权等于放开了**该解释器执行的所有脚本**的磁盘访问权限，范围较宽。
+> 若想避免这个宽授权，把项目移到 `~/Documents` 之外（如 `~/codebase/`）即可，无需任何授权。
+
+## 归档结构
+
+```
+data/
+├── index.html                       # 可点击的总索引页（浏览器打开）
+├── markdown/2026/10/2026-10-06.md   # 每日归档（按类别分节）
+├── pdf/reports/2026-09-29_AP...400_群益证券.pdf
+├── pdf/announcements/2026-10-01_AN...123.pdf
+├── index/seen.json                  # 去重索引（同时是索引页的数据源）
+└── meta/last_run.json               # 最近一次运行的审计快照
+logs/
+├── run.log                          # 滚动日志（5MB × 5）
+├── launchd.out.log
+└── launchd.err.log                  # 正常情况下应为空
+```
+
+## 浏览归档
+
+- **总索引页**：浏览器打开 `data/index.html`。全部条目按日期倒序排列，支持按类别筛选
+  和关键词搜索，点 PDF 直接在系统预览里打开。完全自包含（无外部依赖），离线可用。
+- **每日归档**：`data/markdown/YYYY/MM/YYYY-MM-DD.md`，适合阅读与 git diff。
+
+## 设计要点
+
+**回看窗口 × 去重索引**是抗漏跑的核心。每晚查询的不是「今天」，而是
+`[今天 − N, 今天]`（研报 30 天 / 公告 14 天 / 新闻 3 天），再由 `seen.json`
+剔除已归档项。于是：
+
+- 漏跑几晚 → 下次运行自动补齐，且各条落到它自己发布日期的桶里；
+- 重复运行 → 一条都不会重复归档。
+
+**空结果是常态**。研报发布是爆发式的（集中在财报季），实测过去一年仅 37 篇，
+大多数夜晚零新增。此时程序不生成任何 Markdown 文件（避免一堆空文件破坏 `ls`/`grep`
+浏览），只在 `logs/run.log` 和 `data/meta/last_run.json` 留下审计痕迹。
+
+## 退出码
+
+| 码 | 含义 |
+|---|---|
+| 0 | 全部数据源成功（即使零新增） |
+| 1 | 部分或全部数据源失败，但运行已结束 |
+| 2 | 配置或 IO 致命错误 |
+| 3 | 未捕获的崩溃 |
+
+## 常用参数
+
+```bash
+run_collect.py --dry-run              # 只抓取打印，零写入零下载
+run_collect.py --no-pdf               # 跳过 PDF 下载
+run_collect.py --source reports       # 只跑某个源（reports/industry/announcements/news）
+run_collect.py --lookback 90          # 覆盖回看天数，长停机后补跑用
+run_collect.py --verbose              # DEBUG 日志
+```
+
+## 配置（config.json）
+
+主要可调项：
+
+- `lookback` — 各源回看天数窗口
+- `sources.industry_code` — 行业研报的行业代码，`1033` 是「电池」，`*` 表示不限
+- `news.require_title_match` — 设为 `true` 可滤掉「仅在正文提及宁德时代」的新闻
+  （如各类早报、港股速报）。默认 `false`，会保留这类弱相关内容
+- `news.exclude_keywords` — 仅在标题未命中公司别名时生效，避免误杀
+  「宁德时代与宁德市政府签约」这类新闻
+- `pdf.enabled` / `pdf.skip_existing` — PDF 下载开关与幂等
+- `archive.write_empty_day_files` — 设为 `true` 则零新增的日子也写一行心跳文件
+- `archive.write_html_index` — 是否生成 `data/index.html` 总索引页（默认 `true`）
+- `archive.pdf_link_style` — 归档里 PDF 链接的形式：
+  - `file`（默认）— 绝对 `file://` URI，点击即在系统默认应用里打开，**不受归档文件自身位置影响**
+  - `relative` — 相对路径，可随归档一起搬迁/同步，但需要打开它的程序支持解析相对链接
+- `paths.*` — 所有输出路径（相对路径锚定仓库根，不依赖 CWD）
+
+## 排障
+
+**定时任务没跑** → `launchctl print gui/$(id -u)/com.lihonglin.catl-digest` 看
+`last exit code`；`tail logs/run.log` 看有没有当晚的记录。
+
+**`launchd.err.log` 里出现 `Operation not permitted`** → TCC 拦截。按上面
+「关于 TCC」一节给解释器授予完全磁盘访问，或把项目移出 `~/Documents`。
+
+**移动了项目目录之后** → 归档里的 `file://` PDF 链接会全部失效（它们绑定绝对路径）。
+把 `config.json` 的 `archive.pdf_link_style` 改成 `relative` 可避免这个问题。
+另外 git 不受影响（仓库里不存绝对路径），但 **venv 会坏**：
+`.venv/bin/pip` 的 shebang 和 `.venv/bin/activate` 里的 `VIRTUAL_ENV` 都是绝对路径，
+移动后指向旧位置。现象是 `.venv/bin/python` 仍可用，但 `.venv/bin/pip` 和
+`source .venv/bin/activate` 失败。重建即可：
+
+```bash
+rm -rf .venv && python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+**中文变乱码** → `catl/http.py` 里必须用 `resp.content.decode("utf-8")`，
+不能用 `resp.text`（东方财富部分接口不返回 charset，requests 会按 ISO-8859-1 解码）。
+
+**磁盘占用** → 财报季单个月份可能新增几十份 PDF、约 50–80MB。
+`du -sh data` 查看；`config.json` 的 `index.retention_days` 控制索引保留期。
+
+## 合规
+
+数据来自东方财富公开页面，仅作个人研究归档之用。程序已内置请求间隔抖动
+（`http.min_delay`/`max_delay`）与失败退避，请勿调低频率或用于二次分发。

@@ -1,0 +1,11 @@
+# 虚拟环境
+.venv/
+__pycache__/
+*.py[cod]
+
+# 运行产物（归档内容不入库）
+data/
+logs/
+
+# macOS
+.DS_Store

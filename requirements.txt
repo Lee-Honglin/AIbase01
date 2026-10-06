@@ -1,0 +1,2 @@
+# requests 2.32.x 是最后一条支持 Python 3.9 的版本线
+requests==2.32.3

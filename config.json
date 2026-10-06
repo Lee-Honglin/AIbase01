@@ -1,0 +1,67 @@
+{
+  "ticker": "300750",
+  "display_name": "宁德时代",
+
+  "_comment_aliases": "用于判断一条新闻是否真的关于本公司；不要放「宁德」这种会撞福建地名的词",
+  "aliases": ["宁德时代", "CATL", "300750"],
+
+  "_comment_lookback": "每晚查询 [今天-N, 今天] 而非仅「今天」，配合去重索引即可自动补回漏跑的夜晚",
+  "lookback": {
+    "reports_days": 30,
+    "announcements_days": 14,
+    "news_days": 3
+  },
+
+  "sources": {
+    "individual_reports": true,
+    "industry_reports": true,
+    "industry_code": "1033",
+    "announcements": true,
+    "news": true
+  },
+
+  "news": {
+    "max_pages": 3,
+    "page_size": 20,
+    "require_title_match": false,
+    "_comment_exclude": "仅在标题未命中 aliases 时才生效，避免误杀「宁德时代与宁德市政府签约」这类新闻",
+    "exclude_keywords": ["宁德市", "宁德师范学院", "宁德核电", "宁德新闻网", "宁德蕉城", "宁德东侨"]
+  },
+
+  "http": {
+    "timeout_connect": 5,
+    "timeout_read": 20,
+    "retries": 3,
+    "min_delay": 0.4,
+    "max_delay": 1.2,
+    "max_pages": 10
+  },
+
+  "pdf": {
+    "enabled": true,
+    "skip_existing": true,
+    "min_bytes": 1000
+  },
+
+  "archive": {
+    "write_empty_day_files": false,
+    "_comment_pdf_link_style": "file = 绝对 file:// 链接（点击即在系统默认应用中打开，但绑定本机路径）；relative = 相对路径（可随归档搬迁）",
+    "pdf_link_style": "file",
+    "write_html_index": true
+  },
+
+  "_comment_paths": "全部相对路径锚定仓库根目录（非 CWD）。若 launchd 因 TCC 无法写入 ~/Documents，把这几项改到 ~/Library/Application Support/catl-digest/ 即可",
+  "paths": {
+    "data_dir": "data",
+    "markdown_dir": "data/markdown",
+    "pdf_dir": "data/pdf",
+    "index_file": "data/index/seen.json",
+    "meta_file": "data/meta/last_run.json",
+    "html_index": "data/index.html",
+    "log_file": "logs/run.log"
+  },
+
+  "index": {
+    "retention_days": 400
+  }
+}

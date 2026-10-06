@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.lihonglin.catl-digest</string>
+
+  <!-- launchd 不跑登录 shell：必须写绝对路径，且直接调用 venv 的解释器，
+       否则 import 不到 venv 里的 requests -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/lihonglin/Documents/codebase/AIbase01/.venv/bin/python</string>
+    <string>/Users/lihonglin/Documents/codebase/AIbase01/run_collect.py</string>
+    <string>--scheduled</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/lihonglin/Documents/codebase/AIbase01</string>
+
+  <!-- 每晚 21:00。若此刻机器在睡眠，launchd 会在唤醒后补跑一次
+       （cron 没有这个行为，会直接漏掉） -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>21</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <false/>
+
+  <key>StandardOutPath</key>
+  <string>/Users/lihonglin/Documents/codebase/AIbase01/logs/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/lihonglin/Documents/codebase/AIbase01/logs/launchd.err.log</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PYTHONUNBUFFERED</key>
+    <string>1</string>
+    <key>TZ</key>
+    <string>Asia/Shanghai</string>
+    <key>LANG</key>
+    <string>zh_CN.UTF-8</string>
+    <key>LC_ALL</key>
+    <string>zh_CN.UTF-8</string>
+    <!-- 本机全局配了代理，避免它劫持到东方财富/PDF 主机的 TLS -->
+    <key>NO_PROXY</key>
+    <string>eastmoney.com,dfcfw.com,localhost,127.0.0.1</string>
+    <key>no_proxy</key>
+    <string>eastmoney.com,dfcfw.com,localhost,127.0.0.1</string>
+  </dict>
+
+  <key>ProcessType</key>
+  <string>Background</string>
+</dict>
+</plist>
