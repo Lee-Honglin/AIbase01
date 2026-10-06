@@ -1,0 +1,69 @@
+{
+  "ticker": "300750",
+  "display_name": "宁德时代",
+
+  "_comment_aliases": "用于判断一条新闻是否真的关于本公司；不要放「宁德」这种会撞福建地名的词",
+  "aliases": ["宁德时代", "CATL", "300750"],
+
+  "_comment_lookback": "每次查询 [今天-N, 今天] 而非仅「今天」，配合去重索引即可自动补回漏跑。改为每周执行后，各窗口必须大于 7 天，否则两次运行之间的内容会被永久漏掉。",
+  "lookback": {
+    "reports_days": 30,
+    "announcements_days": 14,
+    "news_days": 14
+  },
+
+  "sources": {
+    "individual_reports": true,
+    "industry_reports": true,
+    "industry_code": "1033",
+    "announcements": true,
+    "news": true
+  },
+
+  "news": {
+    "_comment": "page_size 接口最大支持 100（一页约覆盖 8 天）；max_pages 只是防失控的安全网，正常情况下会因跨过窗口下界而提前停止。若日志出现「翻页达到上限」告警，说明窗口没覆盖满，需调大这两项。",
+    "max_pages": 5,
+    "page_size": 100,
+    "_comment_require_title_match": "true = 只保留标题直接提到 aliases 的新闻。实测 14 天窗口内 480 条中仅 93 条标题命中，其余是「早报」「港股速报」这类仅在正文提及的泛市场新闻。",
+    "require_title_match": true,
+    "_comment_exclude": "仅在 require_title_match=false（保留正文提及）时才起作用，避免误杀「宁德时代与宁德市政府签约」这类新闻",
+    "exclude_keywords": ["宁德市", "宁德师范学院", "宁德核电", "宁德新闻网", "宁德蕉城", "宁德东侨"]
+  },
+
+  "http": {
+    "timeout_connect": 5,
+    "timeout_read": 20,
+    "retries": 3,
+    "min_delay": 0.4,
+    "max_delay": 1.2,
+    "max_pages": 10
+  },
+
+  "pdf": {
+    "enabled": true,
+    "skip_existing": true,
+    "min_bytes": 1000
+  },
+
+  "archive": {
+    "write_empty_day_files": false,
+    "_comment_pdf_link_style": "file = 绝对 file:// 链接（点击即在系统默认应用中打开，但绑定本机路径）；relative = 相对路径（可随归档搬迁）",
+    "pdf_link_style": "file",
+    "write_html_index": true
+  },
+
+  "_comment_paths": "全部相对路径锚定仓库根目录（非 CWD）。若 launchd 因 TCC 无法写入 ~/Documents，把这几项改到 ~/Library/Application Support/catl-digest/ 即可",
+  "paths": {
+    "data_dir": "data",
+    "markdown_dir": "data/markdown",
+    "pdf_dir": "data/pdf",
+    "index_file": "data/index/seen.json",
+    "meta_file": "data/meta/last_run.json",
+    "html_index": "data/index.html",
+    "log_file": "logs/run.log"
+  },
+
+  "index": {
+    "retention_days": 400
+  }
+}
