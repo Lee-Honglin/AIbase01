@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>半导体年报问答 · 12 家 A 股公司 2025 年报</title>
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface-2:#f8fafc; --ink:#0f172a; --muted:#64748b;
+  --line:#e2e8f0; --accent:#2563eb; --accent-soft:#eff6ff; --accent-ink:#1d4ed8;
+  --ok:#059669; --ok-soft:#ecfdf5; --warn:#b45309; --warn-soft:#fffbeb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 28px rgba(15,23,42,.06);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b1220; --surface:#111a2c; --surface-2:#0e1728; --ink:#e5edf9; --muted:#94a3b8;
+    --line:#233149; --accent:#60a5fa; --accent-soft:#172554; --accent-ink:#93c5fd;
+    --ok:#34d399; --ok-soft:#052e22; --warn:#fbbf24; --warn-soft:#3b2a05;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#1d4ed8 100%);color:#fff;
+  padding:26px 28px 22px}
+@media (prefers-color-scheme: dark){.topbar{background:linear-gradient(135deg,#060a13,#172554 70%,#1e3a8a)}}
+.topbar-inner{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);font-weight:800;font-size:22px}
+.brand h1{margin:0;font-size:21px;letter-spacing:.4px}
+.brand p{margin:3px 0 0;font-size:13px;color:rgba(255,255,255,.72)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;
+  padding:7px 13px;font-size:12px;color:rgba(255,255,255,.78);min-width:82px;text-align:center}
+.stat b{display:block;font-size:17px;color:#fff;line-height:1.25}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 48px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.ask-card{padding:18px 18px 14px;margin-top:-34px;position:relative;z-index:2}
+#question{width:100%;min-height:76px;resize:vertical;border:1px solid var(--line);border-radius:11px;
+  background:var(--surface-2);color:var(--ink);padding:13px 15px;font-size:15.5px;line-height:1.6;
+  font-family:inherit;outline:none;transition:border-color .15s, box-shadow .15s}
+#question:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);background:var(--surface)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
+.controls label{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:6px 9px;font-size:13px;font-family:inherit;outline:none}
+select:focus{border-color:var(--accent)}
+.checkbox{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+#ask-btn{margin-left:auto;background:var(--accent);color:#fff;border:0;border-radius:9px;
+  padding:9px 24px;font-size:14.5px;font-weight:650;cursor:pointer;transition:filter .15s,transform .05s;font-family:inherit}
+#ask-btn:hover{filter:brightness(1.07)}
+#ask-btn:active{transform:translateY(1px)}
+#ask-btn:disabled{opacity:.6;cursor:wait}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
+.examples span{font-size:12px;color:var(--muted);align-self:center;margin-right:2px}
+.chip{background:var(--surface-2);border:1px solid var(--line);color:var(--muted);border-radius:99px;
+  padding:4px 11px;font-size:12px;cursor:pointer;transition:.15s;font-family:inherit}
+.chip:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+.result{margin-top:20px;display:none}
+.result.show{display:block}
+.answer-card{padding:18px 22px;margin-bottom:20px}
+.answer-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.answer-head h2,.sources-head h2{margin:0;font-size:16px;letter-spacing:.2px}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:600}
+.badge-blue{background:var(--accent-soft);color:var(--accent-ink)}
+.badge-green{background:var(--ok-soft);color:var(--ok)}
+.badge-warn{background:var(--warn-soft);color:var(--warn)}
+.badge-gray{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.answer{font-size:15px;line-height:1.8;overflow-wrap:anywhere}
+.answer p{margin:8px 0}
+.answer h3,.answer h4{margin:14px 0 6px;font-size:15px}
+.answer ul,.answer ol{margin:8px 0;padding-left:24px}
+.answer li{margin:4px 0}
+.answer table,.chunk-body table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}
+.answer th,.answer td,.chunk-body th,.chunk-body td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;text-align:left}
+.answer th,.chunk-body th{background:var(--surface-2);font-weight:650}
+.table-wrap{overflow-x:auto;max-width:100%}
+.cite{display:inline-block;vertical-align:super;font-size:10.5px;line-height:1;font-weight:700;
+  background:var(--accent-soft);color:var(--accent-ink);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  border-radius:6px;padding:2px 4px;margin:0 1px;text-decoration:none}
+.cite:hover{text-decoration:none;background:var(--accent);color:#fff}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;padding-top:11px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--muted)}
+.meta code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.sources-head{display:flex;align-items:baseline;gap:10px;margin:4px 2px 10px}
+.sources-head .hint{font-size:12px;color:var(--muted)}
+.sources{display:grid;grid-template-columns:1fr;gap:12px}
+.source{padding:15px 17px;scroll-margin-top:16px;transition:box-shadow .25s,border-color .25s}
+.source.flash{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.source-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:5px}
+.ref{background:var(--accent);color:#fff;font-weight:700;font-size:12px;border-radius:7px;padding:1px 7px}
+.company-tag{font-weight:700;font-size:14px}
+.code-tag{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.page-tag{font-size:11.5px;font-weight:650;color:var(--ok);background:var(--ok-soft);border-radius:6px;padding:1px 7px}
+.type-tag{font-size:11px;border-radius:6px;padding:1px 6px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.source-section{font-size:12.5px;color:var(--muted);margin-bottom:6px;line-height:1.5}
+.source-scores{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;
+  display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:8px}
+.source-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12.5px;margin-top:8px}
+.source details{margin-top:6px}
+.source summary,.trace summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink);user-select:none;width:fit-content}
+.chunk-body{margin-top:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;
+  padding:11px 13px;font-size:12.8px;line-height:1.7;overflow-wrap:anywhere}
+.chunk-body p{margin:4px 0}
+.chunk-body pre{white-space:pre-wrap;margin:0;font-family:inherit}
+.trace{margin-top:16px;padding:12px 16px}
+.trace pre{margin:10px 0 0;font-size:11.5px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;
+  font-family:ui-monospace,Menlo,Consolas,monospace}
+.empty{margin-top:26px;text-align:center;color:var(--muted);font-size:13.5px;padding:14px}
+.empty .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px;text-align:left}
+.empty .feat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.empty .feat b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:3px}
+.loading{display:none;margin-top:20px;padding:20px;text-align:center;color:var(--muted);font-size:13.5px}
+.loading.show{display:block}
+.spinner{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;
+  margin:0 auto 10px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error{margin-top:16px;padding:13px 16px;border-radius:11px;background:var(--warn-soft);color:var(--warn);
+  border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);font-size:13.5px;display:none}
+.error.show{display:block}
+footer{text-align:center;color:var(--muted);font-size:11.5px;padding:0 20px 34px}
+@media (max-width:640px){
+  .topbar{padding:20px 16px 18px}
+  main{padding:20px 12px 40px}
+  .ask-card{padding:14px}
+  #ask-btn{margin-left:0;width:100%}
+  .answer-card{padding:15px}
+  .brand h1{font-size:18px}
+  .stats{width:100%}
+  .stat{flex:1}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">芯</div>
+      <div>
+        <h1>半导体年报问答</h1>
+        <p>12 家 A 股半导体公司 · 2025 年年度报告全文 · 向量 + BM25 混合检索 · 答案带页码出处</p>
+      </div>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><b>12</b>家公司</div>
+      <div class="stat"><b>—</b>检索块</div>
+      <div class="stat"><b>—</b>向量窗口</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card ask-card">
+    <form id="ask-form">
+      <textarea id="question" maxlength="500" placeholder="输入问题，例如：中芯国际 2025 年的营业收入和毛利率是多少？（⌘/Ctrl + Enter 提交）"></textarea>
+      <div class="controls">
+        <label>公司范围
+          <select id="company"><option value="auto">自动识别（推荐）</option></select>
+        </label>
+        <label>检索方式
+          <select id="mode">
+            <option value="hybrid">混合检索（BM25 + 向量）</option>
+            <option value="bm25">仅 BM25</option>
+            <option value="vector">仅向量</option>
+          </select>
+        </label>
+        <label class="checkbox"><input type="checkbox" id="use-llm" checked> LLM 生成答案</label>
+        <button type="submit" id="ask-btn">提问</button>
+      </div>
+    </form>
+    <div class="examples" id="examples">
+      <span>试试：</span>
+    </div>
+  </section>
+
+  <div class="error" id="error"></div>
+  <div class="loading card" id="loading"><div class="spinner"></div><span id="loading-text">正在检索并生成答案…</span></div>
+
+  <section class="result" id="result">
+    <div class="card answer-card">
+      <div class="answer-head">
+        <h2>回答</h2>
+        <span class="badge badge-blue" id="scope-badge"></span>
+        <span class="badge badge-warn" id="llm-warn" style="display:none"></span>
+      </div>
+      <div class="answer" id="answer"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="sources-head">
+      <h2>引用来源</h2>
+      <span class="hint">点击回答中的 [编号] 可跳到对应原文块；每块均带公司、章节、页码</span>
+    </div>
+    <div class="sources" id="sources"></div>
+    <details class="trace card">
+      <summary>检索调试信息（查询理解 / BM25 与向量 Top 结果 / 耗时）</summary>
+      <pre id="trace"></pre>
+    </details>
+  </section>
+
+  <div class="empty" id="empty">
+    从 12 份 2025 年年报（约 2761 页）中检索并回答问题，每个结论都能点回原文的页码与章节。
+    <div class="grid">
+      <div class="feat"><b>逐页还原表格</b>财务数据表按行列转为 Markdown，与正文一起入索引</div>
+      <div class="feat"><b>混合召回</b>BM25 精确匹配数字与术语 + BGE 中文向量语义召回</div>
+      <div class="feat"><b>全景题覆盖</b>识别跨公司问题后，对每家公司分别检索并交错合并</div>
+      <div class="feat"><b>硬性溯源</b>块级元数据包含公司、章节、PDF 页码，可跳转原报告</div>
+    </div>
+  </div>
+</main>
+
+<footer>数据来源：巨潮资讯网（cninfo.com.cn）披露的 2025 年年度报告全文 · 本地离线索引 · 本页面仅用于研究演示，不构成投资建议</footer>
+
+<script>
+const EXAMPLES = [
+  "中芯国际 2025 年的营业收入和毛利率是多少？",
+  "北方华创 2025 年研发投入金额及占营业收入比例是多少？",
+  "长电科技 2025 年在先进封装方面有哪些进展？",
+  "12 家公司 2025 年研发投入分别是多少？哪家最高？",
+  "2025 年各公司营业收入增速对比，哪家增长最快？"
+];
+
+let INFO = null;
+let currentSources = [];
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function inlineFormat(text) {
+  let h = esc(text);
+  h = h.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  h = h.replace(/`([^`]+)`/g, "<code>$1</code>");
+  h = h.replace(/\[(\d+)\]/g, function(m, n) {
+    const num = parseInt(n, 10);
+    if (currentSources.length && num >= 1 && num <= currentSources.length) {
+      return '<a href="#src-' + num + '" class="cite" data-ref="' + num + '">[' + num + ']</a>';
+    }
+    return m;
+  });
+  return h;
+}
+
+function renderBlocks(raw) {
+  const lines = String(raw || "").replace(/\r/g, "").split("\n");
+  let html = "";
+  let i = 0;
+  let listType = null, listItems = [];
+  const flushList = () => {
+    if (!listItems.length) return;
+    html += "<" + listType + ">" + listItems.map(x => "<li>" + inlineFormat(x) + "</li>").join("") + "</" + listType + ">";
+    listItems = [];
+    listType = null;
+  };
+  while (i < lines.length) {
+    let line = lines[i];
+    const trimmed = line.trim();
+    if (!trimmed) { flushList(); i++; continue; }
+    // 表格
+    if (trimmed.includes("|") && i + 1 < lines.length &&
+        /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(lines[i + 1])) {
+      flushList();
+      const splitRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+      const headers = splitRow(trimmed);
+      i += 2;
+      let rows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+        rows.push(splitRow(lines[i])); i++;
+      }
+      html += '<div class="table-wrap"><table><thead><tr>' +
+        headers.map(c => "<th>" + inlineFormat(c) + "</th>").join("") + "</tr></thead><tbody>" +
+        rows.map(r => "<tr>" + r.map(c => "<td>" + inlineFormat(c) + "</td>").join("") + "</tr>").join("") +
+        "</tbody></table></div>";
+      continue;
+    }
+    const h = trimmed.match(/^(#{2,4})\s+(.*)$/);
+    if (h) { flushList(); const lvl = Math.min(4, h[1].length + 1); html += "<h" + lvl + ">" + inlineFormat(h[2]) + "</h" + lvl + ">"; i++; continue; }
+    const ul = trimmed.match(/^[-*•]\s+(.*)$/);
+    if (ul) {
+      if (listType && listType !== "ul") flushList();
+      listType = "ul"; listItems.push(ul[1]); i++; continue;
+    }
+    const ol = trimmed.match(/^\d+[.、)]\s+(.*)$/);
+    if (ol) {
+      if (listType && listType !== "ol") flushList();
+      listType = "ol"; listItems.push(ol[1]); i++; continue;
+    }
+    const quote = trimmed.match(/^>\s?(.*)$/);
+    if (quote) {
+      flushList();
+      html += '<blockquote style="margin:8px 0;padding:6px 12px;border-left:3px solid var(--line);color:var(--muted)">' + inlineFormat(quote[1]) + "</blockquote>";
+      i++; continue;
+    }
+    flushList();
+    let para = [trimmed];
+    i++;
+    while (i < lines.length && lines[i].trim() &&
+           !/^#{2,4}\s/.test(lines[i].trim()) &&
+           !/^[-*•]\s/.test(lines[i].trim()) &&
+           !/^\d+[.、)]\s/.test(lines[i].trim()) &&
+           !(lines[i].trim().includes("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?/.test(lines[i + 1]))) {
+      para.push(lines[i].trim()); i++;
+    }
+    html += "<p>" + para.map(inlineFormat).join("<br>") + "</p>";
+  }
+  flushList();
+  return html;
+}
+
+function renderResult(data) {
+  currentSources = data.sources || [];
+  document.getElementById("empty").style.display = "none";
+  const resultEl = document.getElementById("result");
+  resultEl.classList.add("show");
+  document.getElementById("answer").innerHTML = renderBlocks(data.answer);
+  const dbg = data.debug || {};
+  const scope = document.getElementById("scope-badge");
+  if (dbg.panorama) {
+    scope.textContent = "跨公司全景检索 · 覆盖 " + ((dbg.companies_covered || []).length || 12) + " 家公司";
+    scope.className = "badge badge-green";
+  } else if ((dbg.detected_companies || []).length) {
+    scope.textContent = "单公司检索 · " + dbg.detected_companies[0];
+    scope.className = "badge badge-blue";
+  } else {
+    scope.textContent = "全库检索";
+    scope.className = "badge badge-gray";
+  }
+  const warn = document.getElementById("llm-warn");
+  if (data.llm_error) {
+    warn.style.display = "inline-flex";
+    warn.textContent = "LLM 调用失败，已降级为原文片段";
+    warn.title = data.llm_error;
+  } else { warn.style.display = "none"; }
+
+  const el = data.elapsed || {};
+  const modeName = {hybrid: "混合检索", bm25: "仅 BM25", vector: "仅向量"}[dbg.mode] || dbg.mode;
+  document.getElementById("meta").innerHTML =
+    '<span>检索方式：<code>' + esc(modeName) + '</code></span>' +
+    '<span>召回来源块：<code>' + currentSources.length + '</code> 个</span>' +
+    '<span>检索耗时：<code>' + esc(el.retrieval_sec) + 's</code></span>' +
+    '<span>总耗时：<code>' + esc(el.total_sec) + 's</code></span>';
+
+  const sourcesEl = document.getElementById("sources");
+  sourcesEl.innerHTML = currentSources.map(s => {
+    const sc = s.scores || {};
+    let scoreLine = '<span>融合分 ' + (sc.final == null ? "—" : Number(sc.final).toFixed(4)) + '</span>';
+    if (sc.bm25_rank != null) scoreLine += '<span>BM25 ' + Number(sc.bm25).toFixed(2) + '（#' + sc.bm25_rank + '）</span>';
+    if (sc.vector_rank != null) scoreLine += '<span>向量 ' + Number(sc.vector).toFixed(3) + '（#' + sc.vector_rank + '）</span>';
+    const sec = [s.chapter, s.section].filter(Boolean).join(" / ") || "未分类";
+    return '<article class="card source" id="src-' + s.ref + '">' +
+      '<div class="source-head">' +
+        '<span class="ref">[' + s.ref + ']</span>' +
+        '<span class="company-tag">' + esc(s.company) + '</span>' +
+        '<span class="code-tag">' + esc(s.code) + ' · ' + esc(s.segment || '') + '</span>' +
+        '<span class="page-tag">第 ' + esc(s.page) + ' 页</span>' +
+        '<span class="type-tag">' + (s.type === "table" ? "表格" : "正文") + '</span>' +
+      '</div>' +
+      '<div class="source-section">' + esc(s.report_year) + ' 年年度报告 · ' + esc(sec) + '</div>' +
+      '<div class="source-scores">' + scoreLine + '</div>' +
+      '<details><summary>展开原文块（' + esc(s.chunk_id) + '）</summary>' +
+        '<div class="chunk-body">' + renderBlocks(s.content) + '</div>' +
+      '</details>' +
+      '<div class="source-actions">' +
+        '<a href="/pdf/' + encodeURIComponent(s.code) + '#page=' + encodeURIComponent(s.page) + '" target="_blank" rel="noopener">查看原报告第 ' + esc(s.page) + ' 页 ↗</a>' +
+        '<span style="color:var(--muted)">' + esc(s.header) + '</span>' +
+      '</div>' +
+    '</article>';
+  }).join("");
+
+  // 点击 [n] 定位并高亮来源卡片
+  document.getElementById("answer").querySelectorAll("a.cite").forEach(a => {
+    a.addEventListener("click", () => {
+      const card = document.getElementById("src-" + a.dataset.ref);
+      if (!card) return;
+      card.scrollIntoView({behavior: "smooth", block: "start"});
+      card.classList.remove("flash");
+      void card.offsetWidth;
+      card.classList.add("flash");
+      setTimeout(() => card.classList.remove("flash"), 2200);
+    });
+  });
+
+  document.getElementById("trace").textContent = JSON.stringify({
+    debug: dbg, elapsed: el, llm_error: data.llm_error || null
+  }, null, 2);
+  resultEl.scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+async function submitQuestion(q) {
+  const question = (q || document.getElementById("question").value).trim();
+  if (!question) return;
+  document.getElementById("question").value = question;
+  const errorEl = document.getElementById("error");
+  errorEl.classList.remove("show");
+  document.getElementById("result").classList.remove("show");
+  document.getElementById("empty").style.display = "none";
+  const loading = document.getElementById("loading");
+  loading.classList.add("show");
+  const btn = document.getElementById("ask-btn");
+  btn.disabled = true; btn.textContent = "检索中…";
+  const useLLM = document.getElementById("use-llm").checked;
+  document.getElementById("loading-text").textContent = useLLM ? "正在混合检索并调用模型生成答案…" : "正在检索原文块…";
+  try {
+    const resp = await fetch("/api/ask", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        question,
+        company: document.getElementById("company").value,
+        mode: document.getElementById("mode").value,
+        use_llm: useLLM
+      })
+    });
+    const data = await resp.json();
+    if (!resp.ok || data.error) throw new Error(data.error || ("HTTP " + resp.status));
+    renderResult(data);
+  } catch (err) {
+    errorEl.textContent = "请求失败：" + err.message;
+    errorEl.classList.add("show");
+    document.getElementById("empty").style.display = "block";
+  } finally {
+    loading.classList.remove("show");
+    btn.disabled = false; btn.textContent = "提问";
+  }
+}
+
+async function boot() {
+  const exEl = document.getElementById("examples");
+  EXAMPLES.forEach(q => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = q;
+    b.addEventListener("click", () => submitQuestion(q));
+    exEl.appendChild(b);
+  });
+  document.getElementById("ask-form").addEventListener("submit", e => {
+    e.preventDefault(); submitQuestion();
+  });
+  document.getElementById("question").addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); submitQuestion(); }
+  });
+  try {
+    const resp = await fetch("/api/info");
+    const data = await resp.json();
+    INFO = data.info;
+    const stats = document.querySelectorAll("#stats .stat b");
+    if (stats.length >= 3) {
+      stats[0].textContent = INFO.num_companies;
+      stats[1].textContent = INFO.num_chunks.toLocaleString();
+      stats[2].textContent = INFO.num_windows.toLocaleString();
+    }
+    const sel = document.getElementById("company");
+    (INFO.companies || []).forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.code;
+      opt.textContent = c.name + "（" + c.code + " · " + c.segment + "）";
+      sel.appendChild(opt);
+    });
+  } catch (e) { console.error(e); }
+}
+boot();
+</script>
+</body>
+</html>

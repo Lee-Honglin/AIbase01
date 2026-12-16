@@ -1,0 +1,6 @@
+requests==2.32.3
+pymupdf==1.26.5
+jieba==0.42.1
+fastembed==0.7.4
+numpy==2.0.2
+markdown==3.9
