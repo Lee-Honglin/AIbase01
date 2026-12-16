@@ -108,10 +108,36 @@ logs/
 ```bash
 run_collect.py --dry-run              # 只抓取打印，零写入零下载
 run_collect.py --no-pdf               # 跳过 PDF 下载
+run_collect.py --no-email             # 跳过汇总邮件
 run_collect.py --source reports       # 只跑某个源（reports/industry/announcements/news）
 run_collect.py --lookback 90          # 覆盖回看天数，长停机后补跑用
 run_collect.py --verbose              # DEBUG 日志
 ```
+
+## 邮件推送
+
+每次运行结束后（含零新增）都会往邮箱发一封汇总邮件，内容包括：
+
+- **AI 要点总结**（约 150-300 字）—— 调用本机 `~/.claude/settings.json` 里的 DeepSeek API 生成
+- **本期概览** —— 新增 / 抓取 / PDF / 数据源状态 / 累计归档
+- **分类清单** —— 个股研报、行业研报、公告、新闻的标题与机构、评级、日期、原文链接
+
+### 凭据配置
+
+账号与授权码不写进仓库，放在 `~/.config/catl-digest/mail.env`（权限 600）：
+
+```bash
+CATL_SMTP_USER=你的邮箱@example.com   # 例如复旦邮箱（腾讯企业邮）
+CATL_SMTP_PASS=授权码或邮箱密码
+CATL_MAIL_TO=收件邮箱@example.com
+CATL_SMTP_HOST=smtp.exmail.qq.com     # 腾讯企业邮；QQ 邮箱用 smtp.qq.com
+```
+
+可选：`CATL_MAIL_FROM`（默认同 `CATL_SMTP_USER`）；
+`CATL_LLM_API_KEY` / `CATL_LLM_BASE_URL` / `CATL_LLM_MODEL`（默认自动从 `~/.claude/settings.json` 读取）。
+
+邮件发送失败不会影响归档：只记 WARNING 日志，并把结果记录在
+`data/meta/last_run.json` 的 `email` 字段里。
 
 ## 配置（config.json）
 
@@ -130,6 +156,10 @@ run_collect.py --verbose              # DEBUG 日志
 - `archive.pdf_link_style` — 归档里 PDF 链接的形式：
   - `file`（默认）— 绝对 `file://` URI，点击即在系统默认应用里打开，**不受归档文件自身位置影响**
   - `relative` — 相对路径，可随归档一起搬迁/同步，但需要打开它的程序支持解析相对链接
+- `email.enabled` — 是否发送汇总邮件（默认 `true`）
+- `email.credentials_file` — 凭据文件路径（默认 `~/.config/catl-digest/mail.env`）
+- `email.max_list_items` — 每类最多列出多少条（默认 20，其余见索引页）
+- `email.ai_summary.enabled` / `email.ai_summary.model` — AI 要点总结开关与模型（默认 `deepseek-chat`）
 - `paths.*` — 所有输出路径（相对路径锚定仓库根，不依赖 CWD）
 
 ## 排障
