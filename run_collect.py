@@ -35,7 +35,7 @@ REPO_ROOT = Path(__file__).resolve().parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from catl import archive, dedupe, htmlindex, http, pdf, sources   # noqa: E402
+from catl import archive, dedupe, htmlindex, http, mailer, pdf, sources   # noqa: E402
 from catl import config as cfgmod                              # noqa: E402
 from catl.models import Record                                 # noqa: E402
 
@@ -74,6 +74,7 @@ def parse_args(argv=None):
     parser.add_argument("--dry-run", action="store_true",
                         help="只抓取并打印结果，不写任何文件、不下载 PDF")
     parser.add_argument("--no-pdf", action="store_true", help="跳过 PDF 下载")
+    parser.add_argument("--no-email", action="store_true", help="跳过汇总邮件的发送")
     parser.add_argument("--source", action="append", choices=SOURCE_NAMES,
                         help="只运行指定的数据源，可重复；省略则按配置运行全部")
     parser.add_argument("--lookback", type=int,
@@ -274,6 +275,26 @@ def run(cfg, paths, args):
         except Exception as exc:
             log.warning("HTML 索引页生成失败（不影响归档）: %s", exc)
 
+    # ---- 汇总邮件（每次运行都发，含无新增；失败不影响归档与退出码）----
+    email_result = None
+    if not args.no_email:
+        md_path = archive.daily_path(paths["markdown_dir"], today)
+        try:
+            email_result = mailer.send_digest(cfg, today_iso, new_records, {
+                "counts": counts,
+                "fetched": fetched_total,
+                "skipped": skipped,
+                "pdf_text": pdf_text,
+                "sources_text": sources_text,
+                "failures": failures,
+                "index_total": len(index.get("records") or {}),
+                "markdown_path": str(md_path) if new_records else "",
+                "index_path": str(paths.get("html_index", "")),
+            })
+        except Exception as exc:                 # mailer 内部已兜底，这里再保险一层
+            log.warning("邮件步骤异常（不影响归档）: %s", exc)
+            email_result = {"sent": False, "error": str(exc)[:300]}
+
     duration = time.time() - started
     entry = {
         "run_at": datetime.now().strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -286,6 +307,7 @@ def run(cfg, paths, args):
         "pdf_ok": pdf_ok,
         "pdf_fail": pdf_fail,
         "pdf_retries": retried,
+        "email": email_result,
         "duration_s": round(duration, 2),
         "errors": failures,
     }

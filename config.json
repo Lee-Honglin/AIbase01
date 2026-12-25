@@ -22,7 +22,7 @@
 
   "news": {
     "_comment": "page_size 接口最大支持 100（一页约覆盖 8 天）；max_pages 只是防失控的安全网，正常情况下会因跨过窗口下界而提前停止。若日志出现「翻页达到上限」告警，说明窗口没覆盖满，需调大这两项。",
-    "max_pages": 5,
+    "max_pages": 12,
     "page_size": 100,
     "_comment_require_title_match": "true = 只保留标题直接提到 aliases 的新闻。实测 14 天窗口内 480 条中仅 93 条标题命中，其余是「早报」「港股速报」这类仅在正文提及的泛市场新闻。",
     "require_title_match": true,
@@ -50,6 +50,21 @@
     "_comment_pdf_link_style": "file = 绝对 file:// 链接（点击即在系统默认应用中打开，但绑定本机路径）；relative = 相对路径（可随归档搬迁）",
     "pdf_link_style": "file",
     "write_html_index": true
+  },
+
+  "_comment_email": "每次运行结束后发送汇总邮件（无新增也发）。账号与授权码不放在这里，放在 credentials_file 指向的文件（chmod 600）。ai_summary 复用本机 ~/.claude/settings.json 里的 DeepSeek API 配置。",
+  "email": {
+    "enabled": true,
+    "credentials_file": "~/.config/catl-digest/mail.env",
+    "smtp_host": "smtp.exmail.qq.com",
+    "smtp_port": 465,
+    "use_ssl": true,
+    "subject_prefix": "【宁德时代研报】",
+    "max_list_items": 20,
+    "ai_summary": {
+      "enabled": true,
+      "model": "deepseek-chat"
+    }
   },
 
   "_comment_paths": "全部相对路径锚定仓库根目录（非 CWD）。若 launchd 因 TCC 无法写入 ~/Documents，把这几项改到 ~/Library/Application Support/catl-digest/ 即可",
